@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.db
+.venv/
+.env
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+# CDK / Pulumi / Node
+node_modules/
+cdk.out/
+.pulumi/
+# macOS
+.DS_Store

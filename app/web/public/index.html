@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QueueLess - know the wait before you go</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<header>
+  <h1>QueueLess <small>know the wait before you go</small></h1>
+  <label data-auth="header">User <input id="user" size="12"></label>
+  <label data-auth="jwt">Token <input id="token" size="24" placeholder="paste access token"></label>
+  <span id="env" class="pill"></span>
+</header>
+
+<main>
+  <section class="wide">
+    <h2>Find a place</h2>
+    <form id="search">
+      <input name="q" placeholder="ServiceOntario, walk-in clinic, passport office...">
+      <select name="category"><option value="">Any category</option><option>clinic</option><option>government</option>
+        <option>consulate</option><option>bank</option><option>restaurant</option><option>store</option>
+        <option>service</option><option>other</option></select>
+      <button>Search</button>
+      <button type="button" class="ghost" id="nearMe">Near me</button>
+    </form>
+    <table><thead><tr><th>Place</th><th>Live wait</th><th>In line</th><th>Reports (2h)</th><th></th></tr></thead>
+      <tbody id="places"></tbody></table>
+  </section>
+
+  <section id="detail" class="wide" hidden>
+    <h2 id="placeName"></h2>
+    <div class="stats" id="liveStats"></div>
+    <h3>Next 12 hours</h3>
+    <div id="forecast" class="muted"></div>
+
+    <h3>I'm here now</h3>
+    <form id="report">
+      <input name="people_in_line" type="number" min="0" placeholder="People in line">
+      <input name="wait_minutes" type="number" min="0" placeholder="Minutes I waited (after served)">
+      <button>Report</button>
+    </form>
+    <form id="photo">
+      <input type="file" name="file" accept="image/*" capture="environment" required>
+      <button>Send a photo of the "Now serving" board</button>
+    </form>
+    <p class="muted">Faces in photos are blurred automatically and the original is deleted.</p>
+
+    <div id="queueBox"></div>
+  </section>
+
+  <section>
+    <h2>Add a place</h2>
+    <form id="newPlace">
+      <input name="name" placeholder="Name" required>
+      <select name="category"><option>clinic</option><option>government</option><option>consulate</option>
+        <option>bank</option><option>restaurant</option><option>store</option><option>service</option><option>other</option></select>
+      <input name="address" placeholder="Address">
+      <input name="lat" type="number" step="any" placeholder="Latitude">
+      <input name="lng" type="number" step="any" placeholder="Longitude">
+      <label style="flex-basis:100%"><input type="checkbox" name="i_am_the_business"> I run this place (enables a virtual queue)</label>
+      <button>Add place</button>
+    </form>
+  </section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
