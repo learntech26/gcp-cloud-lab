@@ -1,0 +1,39 @@
+# Local run only (no cloud needed):  docker compose up --build
+# Web: http://localhost:8080   API docs: http://localhost:8081/api/docs
+# On an 8 GB laptop this is fine; for the cloud, images are built by your pipeline.
+name: queueless-local
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U app"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+  backend:
+    build: { context: ./app/backend }
+    image: queueless-backend:local
+    environment: &env
+      APP_NAME: queueless
+      APP_ENV: local
+      CLOUD_PROVIDER: local
+      AUTH_MODE: header
+      DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/app
+      REDIS_URL: redis://redis:6379/0
+    volumes: [appdata:/data]
+    ports: ["8081:8080"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+  worker:
+    build: { context: ./app/backend }
+    image: queueless-backend:local
+    command: ["python", "-m", "app.worker"]
+    environment: *env
+    volumes: [appdata:/data]
+    depends_on: [backend]
+  web:
+    build: { context: ./app/web }
+    image: queueless-web:local
+    environment: { API_UPSTREAM: "http://backend:8080", AUTH_MODE: header }
+    ports: ["8080:8080"]
+    depends_on: [backend]
+volumes: { pgdata: {}, appdata: {} }
